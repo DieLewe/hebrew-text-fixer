@@ -1,6 +1,6 @@
 # Hebrew Text Fixer for Affinity Canvas
 
-A Windows GUI application that fixes Hebrew text direction issues for use with Affinity Canvas 3, which doesn't handle Hebrew text correctly.
+A cross-platform application (Linux, Windows, macOS) that fixes Hebrew text direction issues for use with Affinity Canvas 3, which doesn't handle Hebrew text correctly.
 
 ## Problem
 
@@ -8,104 +8,149 @@ Affinity Canvas 3 reverses Hebrew text, making it appear backwards. Additionally
 
 1. **Reversing individual Hebrew words** to fix character order
 2. **Reversing word order** so Affinity displays the correct sequence
-3. **Correctly positioning nikud marks** relative to their base characters
+3. **Stripping nikud marks** because Affinity Canvas does not properly render Unicode combining characters
 
 ## Features
 
-- ✅ Reverses Hebrew words individually with correct nikud positioning
+- ✅ Reverses Hebrew words individually
 - ✅ Reverses word order for Affinity Canvas compatibility
-- ✅ Supports multiple file formats: TXT, DOCX, ODT
+- ✅ **Strips nikud (vowel marks) before processing** (see Limitations)
+- ✅ Supports multiple file formats: TXT, DOCX, ODT, RTF
 - ✅ Preserves document formatting when possible
-- ✅ Simple drag-and-drop GUI interface
-- ✅ Real-time preview before saving
+- ✅ Simple drag-and-drop GUI interface (Linux/Windows/macOS)
+- ✅ **CLI mode for headless/Linux server use**
 
 ## Installation
 
-### Option 1: Windows Installer (Recommended)
+### Prerequisites
 
-1. Download the latest installer from the [Releases page](https://github.com/DieLewe/hebrew-text-fixer/releases)
-2. Run `HebrewTextFixer-Setup-v1.0.exe`
-3. Follow the installation wizard
-4. The app will be available in your Start Menu and (optionally) Desktop
-
-### Option 2: Standalone Executable
-
-1. Download `HebrewTextFixer.exe` from the [Releases page](https://github.com/DieLewe/hebrew-text-fixer/releases)
-2. Run the executable directly (no installation needed)
-
-### Option 3: Run from Source
-
-#### Prerequisites
-
-- Windows 10 or later
 - Python 3.8 or later
+- PyQt5 (for GUI mode)
 
-#### Setup
+### Setup
 
 1. Clone or download this repository
-2. Open a terminal in the project folder
-3. Create and activate a virtual environment (recommended):
+
+2. Create and activate a virtual environment (recommended):
+
+   **Linux/macOS:**
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+   **Windows:**
    ```powershell
    python -m venv .venv
    .venv\Scripts\activate
    ```
-4. Install dependencies:
-   ```powershell
+
+3. Install dependencies:
+
+   ```bash
    pip install -r requirements.txt
    ```
 
 ## Usage
 
-### Running the Application
+### CLI Mode (Recommended for Linux)
 
-```powershell
+```bash
+# Fix a TXT file
+python hebrew_fixer.py --input file.txt --output fixed.txt
+
+# Fix a DOCX file
+python hebrew_fixer.py --input file.docx --output fixed.docx
+
+# Fix an ODT (LibreOffice) file
+python hebrew_fixer.py --input file.odt --output fixed.odt
+
+# Fix an RTF file (outputs as TXT)
+python hebrew_fixer.py --input file.rtf --output fixed.txt
+
+# Output to default location (input filename with _fixed suffix)
+python hebrew_fixer.py --input file.txt
+
+# Don't reverse Hebrew (output as-is)
+python hebrew_fixer.py --input file.txt --output fixed.txt --no-reverse
+```
+
+### GUI Mode on Linux
+
+#### Option 1: Run from terminal
+
+```bash
+cd /home/noah/HebrewRTLFixer/hebrew-text-fixer
+source .venv/bin/activate
 python hebrew_fixer.py
 ```
 
-Or if using the virtual environment:
-```powershell
-.venv\Scripts\python.exe hebrew_fixer.py
+#### Option 2: Install desktop icon
+
+```bash
+cd /home/noah/HebrewRTLFixer/hebrew-text-fixer/desktop-launchers
+chmod +x install-desktop-icon.sh
+./install-desktop-icon.sh
+```
+
+This will:
+1. Create a desktop entry in `~/.local/share/applications/`
+2. Ask if you want a shortcut on your Desktop
+
+After installing, you can launch "Hebrew Text Fixer" from your applications menu or click the desktop icon.
+
+#### Option 3: Run the launcher script directly
+
+```bash
+/home/noah/HebrewRTLFixer/hebrew-text-fixer/desktop-launchers/run-gui.sh
 ```
 
 ### Using the Application
 
-1. **Open File**: Click "📂 Open File..." and select your document (TXT, DOCX, or ODT)
+1. **Open File**: Click "📂 Open File..." and browse to your document (TXT, DOCX, ODT, or RTF)
+2. **Preview**: The processed text will appear in the preview window with Hebrew words reversed
+3. **Toggle**: Uncheck "Reverse Hebrew words" to see the original text
+4. **Copy to Clipboard**: Click the green "Copy to Clipboard" button
+5. **Use in Affinity**: Paste (Ctrl+V) into Affinity Canvas
+
+1. **Open File**: Click "📂 Open File..." and select your document (TXT, DOCX, ODT, or RTF)
 2. **Preview**: The processed text will appear in the preview window
 3. **Toggle**: Uncheck "Reverse Hebrew words" to see the original text
-4. **Choose Format**: Select output format (TXT, DOCX, or ODT)
-5. **Save**: Click "💾 Save Output..." to save the corrected file
-6. **Use in Affinity**: Copy the corrected text and paste into Affinity Canvas 3
+4. **Copy to Clipboard**: Click the green "Copy to Clipboard" button
+5. **Use in Affinity**: Paste (Ctrl+V) into Affinity Canvas 3
 
 ## Example
 
 **Original Hebrew text:**
 ```
-שלום עולם טוב
+שָׁלוֹם עוֹלָם טוֹב
 ```
 
 **After processing (ready for Affinity Canvas):**
 ```
-בוט םלוע םולש
+בוט םלוש םולש
 ```
 
 **Result in Affinity Canvas:**
-When you paste the processed text into Affinity Canvas, it will reverse it again, displaying the correct text: "שלום עולם טוב"
+When you paste the processed text into Affinity Canvas, it will reverse it again, displaying the correct text: "שָׁלוֹם עוֹלָם טוֹב"
 
 The tool does a "double reversal" - reversing both individual words AND word order - so that when Affinity Canvas reverses it, you get the correct result.
 
 ## Supported Formats
 
-- **TXT**: Plain text files (UTF-8 encoding)
-- **DOCX**: Microsoft Word documents (preserves formatting)
-- **ODT**: OpenDocument Text (preserves formatting)
-- **RTF**: Not directly supported (convert to TXT or DOCX first)
+| Format | Input | Output | Notes |
+|--------|-------|--------|-------|
+| **TXT** | ✅ | ✅ | Plain text files (UTF-8 encoding) |
+| **DOCX** | ✅ | ✅ | Microsoft Word documents (preserves formatting) |
+| **ODT** | ✅ | ✅ | LibreOffice/OpenDocument Text (preserves formatting) |
+| **RTF** | ✅ | ✅ (as TXT) | RTF strips to plain text, then processes |
 
 ## Technical Details
 
 The application uses:
-- **PyQt5**: GUI framework
+- **PyQt5**: GUI framework (optional, for GUI mode)
 - **python-docx**: DOCX file handling
-- **odfpy**: ODT file handling
+- **odfpy**: ODT file handling (LibreOffice format)
 - **regex**: Unicode-aware Hebrew text processing
 
 ### How It Works
@@ -113,8 +158,9 @@ The application uses:
 1. Identifies Hebrew text using Unicode properties
 2. Groups Hebrew text into phrases (contiguous Hebrew sections)
 3. For each phrase:
+   - Strips nikud (vowel marks) from each word
    - Extracts individual words
-   - Reverses each word (with proper nikud handling)
+   - Reverses each word
    - Reverses the order of words in the phrase
 4. Preserves all non-Hebrew text and spacing unchanged
 
@@ -122,20 +168,19 @@ This "double reversal" compensates for Affinity Canvas's incorrect Hebrew handli
 
 ## Building from Source
 
-### Build Standalone Executable
+### Build Standalone Executable (Linux)
 
-1. Install dependencies:
-   ```powershell
-   pip install -r requirements.txt
-   pip install pyinstaller
-   ```
+```bash
+pip install pyinstaller
+pyinstaller --clean hebrew_fixer.spec
+```
 
-2. Build the executable:
-   ```powershell
-   pyinstaller --clean hebrew_fixer.spec
-   ```
+### Build Standalone Executable (Windows)
 
-3. The executable will be in `dist\HebrewTextFixer.exe`
+```powershell
+pip install pyinstaller
+pyinstaller --clean hebrew_fixer.spec
+```
 
 ### Build Windows Installer
 
@@ -156,13 +201,18 @@ This "double reversal" compensates for Affinity Canvas's incorrect Hebrew handli
 ## Troubleshooting
 
 ### "python-docx not installed" error
-```powershell
+```bash
 pip install python-docx
 ```
 
 ### "odfpy not installed" error
-```powershell
+```bash
 pip install odfpy
+```
+
+### "PyQt5 not installed" error (GUI mode)
+```bash
+pip install PyQt5
 ```
 
 ### Font not displaying correctly
@@ -171,11 +221,50 @@ Install a Hebrew font like:
 - Frank Ruehl
 - Ezra SIL (free)
 
-### Virtual environment not activating
-On Windows, if script execution is disabled:
+### Virtual environment not activating (Linux)
+```bash
+source .venv/bin/activate
+```
+
+### Virtual environment not activating (Windows)
+If script execution is disabled:
 ```powershell
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
+
+## Limitations
+
+### ⚠️ Nikud (Vowel Marks) Not Supported
+
+**Nikud marks cannot be preserved when processing text for Affinity Canvas.**
+
+Affinity Canvas does not properly support Unicode combining characters (category `Mn`). When Hebrew text with nikud is pasted into Affinity Canvas:
+
+- The nikud marks appear as separate characters instead of combining with their base letter
+- Nikud may appear to the left, right, or above the base letter instead of below it
+- No Unicode control character or directional marker can fix this rendering issue
+
+**Why this happens:**
+- Hebrew nikud are Unicode combining diacritical marks that rely on proper RTL text rendering
+- Affinity Canvas treats Hebrew text as LTR, breaking the combining character behavior
+- Precomposed Unicode forms (U+FB1D-U+FB4F) only exist for ligatures and dagesh marks, not vowel points
+- There is no Unicode sequence that forces proper combining behavior in an LTR context
+
+**Workaround:**
+- The tool strips nikud before processing, so you'll get clean Hebrew text without vowel marks
+- You can manually add nikud in Affinity Canvas after pasting if needed
+
+### ⚠️ Affinity Canvas Rendering Limitations
+
+- Text may appear spaced out or with individual characters rendered separately
+- Complex Hebrew forms (final forms, ligatures) may not render correctly
+- Font support may be limited for some Hebrew characters
+
+### ⚠️ Platform-Specific Issues
+
+- **Linux**: Requires X11 or Wayland display server for GUI mode
+- **Windows**: May require setting execution policy for PowerShell scripts
+- **macOS**: PyQt5 installation may require additional dependencies
 
 ## License
 
@@ -185,8 +274,9 @@ This project is free to use for personal and commercial purposes.
 
 Suggestions and improvements welcome! Please test with various Hebrew texts including:
 - Modern Hebrew (without nikud)
-- Biblical Hebrew (with nikud)
 - Mixed Hebrew and English text
+
+Note: Biblical Hebrew with nikud cannot be preserved due to Affinity Canvas limitations.
 
 ## Credits
 
